@@ -3,6 +3,8 @@ const cheerio = require('cheerio');
 const fs = require('fs')
 
 const url = 'https://books.goalkicker.com/'
+const date = new Date().toISOString().split('T')[0]
+const downloadDir = `downloads_${date}`
 let linkList = []
 let dlinkList = []
 
@@ -38,10 +40,13 @@ const downloadLinks = async (linkList) => {
 
 
 const downloadFiles = async (dlinkList) => {
+  if (!fs.existsSync(downloadDir)) {
+    fs.mkdirSync(downloadDir)
+  }
   for (const link of dlinkList) {
-    let name = link.name + '.pdf'
+    let filePath = `${downloadDir}/${link.name}.pdf`
     let url = link.dlink
-    let file = fs.createWriteStream(name)
+    let file = fs.createWriteStream(filePath)
     const response = await axios({
       url,
       method: 'GET',
